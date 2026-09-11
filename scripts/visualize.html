@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Episode Visualizer</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --border: #2a3140;
+      --text: #e8ecf4;
+      --muted: #9aa3b5;
+      --accent: #5b9dff;
+      --fail: #ff6b6b;
+      --ok: #3dd68c;
+      --playhead: #ffd166;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font: 14px/1.4 system-ui, -apple-system, Segoe UI, sans-serif;
+      height: 100%;
+    }
+    body { display: flex; flex-direction: column; min-height: 100vh; }
+    header {
+      display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      background: var(--panel); position: sticky; top: 0; z-index: 10;
+    }
+    header h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: 0.02em; }
+    header .spacer { flex: 1; }
+    select, input[type="search"], button {
+      background: #0c0e13; color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 10px; font: inherit;
+    }
+    select { min-width: 280px; max-width: 420px; }
+    input[type="search"] { width: 180px; }
+    button {
+      cursor: pointer; background: #1c2433;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: #1a3a6b; border-color: #2f6fbf; }
+    .meta { color: var(--muted); font-size: 12px; }
+    .meta strong { color: var(--text); font-weight: 600; }
+    main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 12px 14px 24px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .cameras {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .cam {
+      background: #000; border: 1px solid var(--border); border-radius: 8px;
+      overflow: hidden; position: relative; aspect-ratio: 16/10;
+    }
+    .cam video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+    .cam .label {
+      position: absolute; left: 8px; top: 8px;
+      background: rgba(0,0,0,0.65); padding: 2px 8px; border-radius: 4px;
+      font-size: 11px; color: #ddd; pointer-events: none;
+    }
+    .transport {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 8px 10px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .clock {
+      font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      min-width: 110px;
+    }
+    .active-seg { color: var(--muted); flex: 1; min-width: 160px; }
+    .active-seg .ok { color: var(--ok); }
+    .active-seg .fail { color: var(--fail); }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .panel h2 {
+      margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .timeline-wrap { position: relative; }
+    .timeline-row {
+      position: relative; height: 36px; margin-bottom: 6px;
+      background: #0c0e13; border-radius: 4px; overflow: hidden;
+    }
+    .timeline-row .row-label {
+      position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
+      font-size: 10px; color: var(--muted); z-index: 2; pointer-events: none;
+      text-shadow: 0 0 4px #000;
+    }
+    .seg-bar {
+      position: absolute; top: 4px; bottom: 4px; border-radius: 3px;
+      cursor: pointer; display: flex; align-items: center; padding: 0 6px;
+      font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: #0b120f; border: 1px solid transparent;
+      opacity: 0.92;
+    }
+    .seg-bar:hover { opacity: 1; filter: brightness(1.08); }
+    .seg-bar.ok { background: var(--ok); }
+    .seg-bar.fail {
+      background: var(--fail);
+      color: #1a0a0a;
+    }
+    .playhead {
+      position: absolute; top: 0; bottom: 0; width: 2px;
+      background: var(--playhead); z-index: 5; pointer-events: none;
+      box-shadow: 0 0 6px rgba(255, 209, 102, 0.6);
+    }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;
+      font-size: 11px; color: var(--muted);
+    }
+    .legend span {
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .swatch {
+      width: 10px; height: 10px; border-radius: 2px; display: inline-block;
+    }
+    .plots { display: grid; gap: 10px; }
+    .plot-block canvas {
+      width: 100%; height: 90px; display: block;
+      background: #0c0e13; border-radius: 4px;
+    }
+    .empty {
+      padding: 24px; text-align: center; color: var(--muted);
+    }
+    .warn {
+      background: #3a2a12; border: 1px solid #8a6a28; color: #ffd98a;
+      padding: 8px 10px; border-radius: 6px; font-size: 12px; margin-bottom: 8px;
+    }
+    @media (max-width: 800px) {
+      .cameras { grid-template-columns: 1fr; }
+      select { min-width: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Episode Visualizer</h1>
+    <input type="search" id="search" placeholder="Filter episodes…" autocomplete="off" />
+    <select id="episodeSelect" aria-label="Episode"></select>
+    <span class="spacer"></span>
+    <span class="meta" id="headerMeta"></span>
+  </header>
+
+  <main>
+    <div id="emptyState" class="empty panel" hidden>
+      No episodes found under <code>data/</code>. Download one first:<br />
+      <code>uv run scripts/download_dataset.py --episode 0000_ethernet_11.7_66.5</code>
+    </div>
+
+    <div id="viewer" hidden>
+      <div id="segWarn" class="warn" hidden></div>
+
+      <div class="cameras" id="cameras"></div>
+
+      <div class="transport">
+        <button class="primary" id="btnPlay" type="button">Play</button>
+        <button id="btnBack" type="button" title="−1s">−1s</button>
+        <button id="btnFwd" type="button" title="+1s">+1s</button>
+        <span class="clock" id="clock">0.00 / 0.00 s</span>
+        <span class="active-seg" id="activeSeg">—</span>
+      </div>
+
+      <section class="panel">
+        <h2>Action timeline</h2>
+        <div class="timeline-wrap" id="timeline">
+          <div class="timeline-row" id="rowHigh" data-row="high">
+            <span class="row-label">High</span>
+          </div>
+          <div class="timeline-row" id="rowLow" data-row="low">
+            <span class="row-label">Low</span>
+          </div>
+          <div class="playhead" id="playhead" style="left:0"></div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Telemetry</h2>
+        <div class="plots" id="plots"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+(() => {
+  const state = {
+    episodes: [],
+    filtered: [],
+    episode: null,
+    videos: [],
+    master: null,
+    playing: false,
+    syncing: false,
+    duration: 0,
+    raf: null,
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const episodeSelect = $("episodeSelect");
+  const search = $("search");
+  const camerasEl = $("cameras");
+  const plotsEl = $("plots");
+  const rowHigh = $("rowHigh");
+  const rowLow = $("rowLow");
+  const playhead = $("playhead");
+  const clock = $("clock");
+  const activeSeg = $("activeSeg");
+  const btnPlay = $("btnPlay");
+  const headerMeta = $("headerMeta");
+  const segWarn = $("segWarn");
+  const legend = $("legend");
+
+  function fmt(t) {
+    if (!Number.isFinite(t)) return "0.00";
+    return t.toFixed(2);
+  }
+
+  function setPlayhead(t) {
+    const dur = state.duration || 1;
+    const pct = Math.max(0, Math.min(1, t / dur)) * 100;
+    playhead.style.left = `calc(${pct}% )`;
+  }
+
+  function updateActiveSeg(t) {
+    const segs = state.episode?.segments || [];
+    let high = null;
+    let low = null;
+    for (const s of segs) {
+      if (t >= s.start && t <= s.end) {
+        high = s;
+        for (const c of s.children || []) {
+          if (t >= c.start && t <= c.end) { low = c; break; }
+        }
+        break;
+      }
+    }
+    if (!high) {
+      activeSeg.innerHTML = "—";
+      return;
+    }
+    const hiCls = high.success ? "ok" : "fail";
+    let html = `<span class="${hiCls}">${escapeHtml(high.text)}</span>`;
+    if (low) {
+      const loCls = low.success ? "ok" : "fail";
+      html += ` · <span class="${loCls}">${escapeHtml(low.text)}</span>`;
+    }
+    activeSeg.innerHTML = html;
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function seekAll(t) {
+    state.syncing = true;
+    for (const v of state.videos) {
+      try {
+        if (Math.abs(v.currentTime - t) > 0.05) v.currentTime = t;
+      } catch (_) {}
+    }
+    state.syncing = false;
+    clock.textContent = `${fmt(t)} / ${fmt(state.duration)} s`;
+    setPlayhead(t);
+    updateActiveSeg(t);
+    drawPlots(t);
+  }
+
+  function onMasterTime() {
+    if (!state.master || state.syncing) return;
+    const t = state.master.currentTime;
+    clock.textContent = `${fmt(t)} / ${fmt(state.duration)} s`;
+    setPlayhead(t);
+    updateActiveSeg(t);
+    drawPlots(t);
+    // Keep followers within ~80ms
+    for (const v of state.videos) {
+      if (v === state.master) continue;
+      if (Math.abs(v.currentTime - t) > 0.08) {
+        try { v.currentTime = t; } catch (_) {}
+      }
+    }
+  }
+
+  function tick() {
+    onMasterTime();
+    if (state.playing) state.raf = requestAnimationFrame(tick);
+  }
+
+  async function play() {
+    if (!state.master) return;
+    const t = state.master.currentTime;
+    for (const v of state.videos) {
+      try { v.currentTime = t; } catch (_) {}
+    }
+    await Promise.all(state.videos.map((v) => v.play().catch(() => {})));
+    state.playing = true;
+    btnPlay.textContent = "Pause";
+    cancelAnimationFrame(state.raf);
+    state.raf = requestAnimationFrame(tick);
+  }
+
+  function pause() {
+    state.playing = false;
+    btnPlay.textContent = "Play";
+    for (const v of state.videos) v.pause();
+    cancelAnimationFrame(state.raf);
+    onMasterTime();
+  }
+
+  function togglePlay() {
+    if (state.playing) pause();
+    else play();
+  }
+
+  function buildTimeline() {
+    // Clear bars but keep row labels
+    for (const row of [rowHigh, rowLow]) {
+      row.querySelectorAll(".seg-bar").forEach((el) => el.remove());
+    }
+    const segs = state.episode?.segments || [];
+    const dur = state.duration || 1;
+
+    function addBar(row, seg) {
+      const el = document.createElement("div");
+      el.className = "seg-bar " + (seg.success ? "ok" : "fail");
+      const left = (seg.start / dur) * 100;
+      const width = Math.max(0.3, ((seg.end - seg.start) / dur) * 100);
+      el.style.left = `${left}%`;
+      el.style.width = `${width}%`;
+      el.title = `${seg.text}\n${fmt(seg.start)}–${fmt(seg.end)}s · ${seg.success ? "success" : "fail"}`;
+      el.textContent = seg.text;
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        seekAll(seg.start);
+        if (state.playing) play();
+      });
+      row.appendChild(el);
+    }
+
+    for (const s of segs) {
+      addBar(rowHigh, s);
+      for (const c of s.children || []) addBar(rowLow, c);
+    }
+
+    legend.innerHTML = "";
+    const ok = document.createElement("span");
+    ok.innerHTML = `<i class="swatch" style="background:var(--ok)"></i>success`;
+    legend.appendChild(ok);
+    const fail = document.createElement("span");
+    fail.innerHTML = `<i class="swatch" style="background:var(--fail)"></i>failed`;
+    legend.appendChild(fail);
+
+    // Click empty timeline to seek
+    $("timeline").onclick = (e) => {
+      if (e.target.classList.contains("seg-bar")) return;
+      const rect = $("timeline").getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      seekAll(x * dur);
+    };
+  }
+
+  let plotCanvases = [];
+
+  function buildPlots() {
+    plotsEl.innerHTML = "";
+    plotCanvases = [];
+    const telemetry = state.episode?.telemetry || [];
+    if (!telemetry.length) {
+      plotsEl.innerHTML = `<div class="empty">No telemetry loaded.</div>`;
+      return;
+    }
+    for (const series of telemetry) {
+      const block = document.createElement("div");
+      block.className = "plot-block";
+      const title = document.createElement("div");
+      title.className = "meta";
+      title.textContent = series.name;
+      const canvas = document.createElement("canvas");
+      block.appendChild(title);
+      block.appendChild(canvas);
+      plotsEl.appendChild(block);
+      plotCanvases.push({ canvas, series });
+    }
+    drawPlots(state.master?.currentTime || 0);
+  }
+
+  function drawPlots(tCursor) {
+    const dur = state.duration || 1;
+    for (const { canvas, series } of plotCanvases) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(1, Math.floor(rect.width * dpr));
+      const h = Math.max(1, Math.floor(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, w, h);
+      const pad = 6 * dpr;
+      const t = series.t || [];
+      let y = series.y || [];
+      if (!t.length) continue;
+
+      // Normalize multi-channel
+      const channels = series.channels;
+      let ys;
+      if (Array.isArray(y[0])) {
+        ys = [];
+        const nCh = y[0].length;
+        for (let c = 0; c < nCh; c++) ys.push(y.map((row) => row[c]));
+      } else {
+        ys = [y];
+      }
+
+      let ymin = Infinity, ymax = -Infinity;
+      for (const ch of ys) {
+        for (const v of ch) {
+          if (v < ymin) ymin = v;
+          if (v > ymax) ymax = v;
+        }
+      }
+      if (!Number.isFinite(ymin) || ymin === ymax) {
+        ymin -= 1; ymax += 1;
+      }
+      const span = ymax - ymin;
+
+      const colors = ["#5b9dff", "#3dd68c", "#ffd166", "#c084fc"];
+      ys.forEach((ch, ci) => {
+        ctx.beginPath();
+        ctx.strokeStyle = colors[ci % colors.length];
+        ctx.lineWidth = 1.5 * dpr;
+        for (let i = 0; i < t.length; i++) {
+          const x = pad + ((t[i] / dur) * (w - 2 * pad));
+          const yy = h - pad - ((ch[i] - ymin) / span) * (h - 2 * pad);
+          if (i === 0) ctx.moveTo(x, yy);
+          else ctx.lineTo(x, yy);
+        }
+        ctx.stroke();
+      });
+
+      // Cursor
+      const cx = pad + ((tCursor / dur) * (w - 2 * pad));
+      ctx.beginPath();
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = 1 * dpr;
+      ctx.moveTo(cx, 0);
+      ctx.lineTo(cx, h);
+      ctx.stroke();
+
+      // Channel legend
+      if (channels && channels.length) {
+        ctx.font = `${10 * dpr}px system-ui`;
+        channels.forEach((name, i) => {
+          ctx.fillStyle = colors[i % colors.length];
+          ctx.fillText(name, pad + i * 50 * dpr, 12 * dpr);
+        });
+      }
+    }
+  }
+
+  function buildCameras() {
+    camerasEl.innerHTML = "";
+    state.videos = [];
+    state.master = null;
+    const cams = state.episode?.cameras || [];
+    for (const cam of cams) {
+      const wrap = document.createElement("div");
+      wrap.className = "cam";
+      const label = document.createElement("div");
+      label.className = "label";
+      label.textContent = cam.label || cam.key;
+      const video = document.createElement("video");
+      video.src = cam.url;
+      video.preload = "auto";
+      video.playsInline = true;
+      video.muted = true;
+      video.controls = false;
+      wrap.appendChild(video);
+      wrap.appendChild(label);
+      camerasEl.appendChild(wrap);
+      state.videos.push(video);
+      if (cam.key === "hama1" || !state.master) state.master = video;
+    }
+    if (state.master) {
+      state.master.addEventListener("timeupdate", onMasterTime);
+      state.master.addEventListener("loadedmetadata", () => {
+        const vd = state.master.duration;
+        if (Number.isFinite(vd) && vd > state.duration) {
+          state.duration = vd;
+          buildTimeline();
+          drawPlots(0);
+        }
+        clock.textContent = `${fmt(0)} / ${fmt(state.duration)} s`;
+      });
+      state.master.addEventListener("ended", () => pause());
+    }
+  }
+
+  async function loadEpisode(id) {
+    pause();
+    const res = await fetch(`/api/episode/${encodeURIComponent(id)}`);
+    if (!res.ok) throw new Error(`Failed to load ${id}`);
+    const data = await res.json();
+    state.episode = data;
+    state.duration = data.duration || 0;
+
+    $("viewer").hidden = false;
+    $("emptyState").hidden = true;
+
+    const bits = [];
+    if (data.object) bits.push(`<strong>${escapeHtml(data.object)}</strong>`);
+    if (data.original_episode) bits.push(`from ${escapeHtml(data.original_episode)}`);
+    bits.push(`${fmt(data.duration)} s`);
+    if (data.segments_source) bits.push(`labels: ${escapeHtml(data.segments_source)}`);
+    headerMeta.innerHTML = bits.join(" · ");
+
+    if (!data.segments || !data.segments.length) {
+      segWarn.hidden = false;
+      segWarn.textContent =
+        "No action segments found in this folder. Add a segments list to the episode JSON " +
+        "(or segments_info in the H5) to populate the timeline.";
+    } else {
+      segWarn.hidden = true;
+    }
+
+    buildCameras();
+    buildTimeline();
+    buildPlots();
+    seekAll(0);
+  }
+
+  function populateSelect() {
+    const q = search.value.trim().toLowerCase();
+    state.filtered = state.episodes.filter((e) => {
+      if (!q) return true;
+      return (
+        e.id.toLowerCase().includes(q) ||
+        (e.object || "").toLowerCase().includes(q) ||
+        (e.path || "").toLowerCase().includes(q)
+      );
+    });
+    const prev = episodeSelect.value;
+    episodeSelect.innerHTML = "";
+    for (const e of state.filtered) {
+      const opt = document.createElement("option");
+      opt.value = e.id;
+      const label = e.object ? `${e.id} (${e.object})` : e.id;
+      opt.textContent = label;
+      episodeSelect.appendChild(opt);
+    }
+    if (!state.filtered.length) {
+      $("viewer").hidden = true;
+      $("emptyState").hidden = false;
+      return;
+    }
+    const pick = state.filtered.find((e) => e.id === prev) || state.filtered[0];
+    episodeSelect.value = pick.id;
+  }
+
+  btnPlay.addEventListener("click", togglePlay);
+  $("btnBack").addEventListener("click", () => {
+    const t = Math.max(0, (state.master?.currentTime || 0) - 1);
+    seekAll(t);
+  });
+  $("btnFwd").addEventListener("click", () => {
+    const t = Math.min(state.duration, (state.master?.currentTime || 0) + 1);
+    seekAll(t);
+  });
+  episodeSelect.addEventListener("change", () => loadEpisode(episodeSelect.value));
+  search.addEventListener("input", () => {
+    populateSelect();
+    if (episodeSelect.value && episodeSelect.value !== state.episode?.id) {
+      loadEpisode(episodeSelect.value);
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, select, textarea")) return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.code === "ArrowLeft") {
+      e.preventDefault();
+      seekAll(Math.max(0, (state.master?.currentTime || 0) - 1));
+    } else if (e.code === "ArrowRight") {
+      e.preventDefault();
+      seekAll(Math.min(state.duration, (state.master?.currentTime || 0) + 1));
+    }
+  });
+
+  window.addEventListener("resize", () => drawPlots(state.master?.currentTime || 0));
+
+  async function init() {
+    const res = await fetch("/api/episodes");
+    const data = await res.json();
+    state.episodes = data.episodes || [];
+    if (!state.episodes.length) {
+      $("emptyState").hidden = false;
+      $("viewer").hidden = true;
+      return;
+    }
+    populateSelect();
+    await loadEpisode(episodeSelect.value);
+  }
+
+  init().catch((err) => {
+    console.error(err);
+    $("emptyState").hidden = false;
+    $("emptyState").textContent = String(err);
+  });
+})();
+  </script>
+</body>
+</html>
