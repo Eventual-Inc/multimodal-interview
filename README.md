@@ -1,3 +1,7 @@
+# Eventual Multimodal Practitionr Interview:
+
+You can find the full instructions on Notion [here](https://app.notion.com/p/Public-Multimodal-Practitioners-Question-v2-3d7091bd863480cd8207cc0f4ac77b07?source=copy_link).
+
 ### Getting Started
 
 Requires [uv](https://docs.astral.sh/uv/) and credentials from the interview organizers.
@@ -37,8 +41,7 @@ Action labels come from [`spans_data.json`](spans_data.json) (keyed by clip fold
 ### Dataset Structure
 
 Located at `s3://multimodal-interview/reassemble/`, split into `train/`, `validation/` and
-`test/`. `splits.json` beside them lists the clip ids of each split. No recording is split
-across sets: every clip cut from the same source recording sits in one split.
+`test/`. `splits.json` beside them lists the clip ids of each split. The episodes are divided by date & time from the original source.
 
 ```
 train/
