@@ -228,20 +228,22 @@ def score_all(
 
 
 def print_summary(report: dict[str, Any]) -> None:
-    print(f"episodes scored:     {report['n_episodes_scored']}")
-    print(f"sequence_exact:      {report['sequence_exact']:.4f}")
+    print(f"Episodes Scored:                              {report['n_episodes_scored']}")
+    print(f"% of Episodes with Exact Sequence Match:      {report['sequence_exact'] * 100.0:.2f}%")
     mae = report["boundary_mae_s"]
     within = report["boundary_within_tol"]
     if mae is None:
         print("boundary_mae_s:      n/a (no sequence matches)")
         print("boundary_within_tol: n/a")
     else:
-        print(f"boundary_mae_s:      {mae:.4f} s")
-        print(f"boundary_within_tol: {within:.4f}  (tol={report['tol_s']}s)")
+        print(f"Average Distance between Predicted and Ground Truth Boundary Cuts:      {mae:.4f} s")
+        print(f"% of Boundary Cuts within Tolerance:                                    {within * 100.0:.2f}%  (tol={report['tol_s']}s)")
     print(
-        f"boundary scored:     {report['n_boundary_scored']}  "
-        f"unscored: {report['n_boundary_unscored']}"
+        f"Boundary Cuts Scored:     {report['n_boundary_scored']}  "
+        f"Boundary Cuts Unscored:   {report['n_boundary_unscored']}"
     )
+    print("Boundary cuts are unscored if the episode does not have an exact sequence match.")
+    
     if report["missing_gt"]:
         print(f"pred missing gt:     {len(report['missing_gt'])}")
     if report["missing_pred"]:
