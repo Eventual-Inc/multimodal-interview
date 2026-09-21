@@ -70,7 +70,6 @@ train/
 │   │   ├──📄 measured_torque - N_mt x 1
 │   │   ├──📄 pose - N_poses x 1
 │   │   └──📄 velocity - N_vels x 1
-│   ├── <episode_id>.videos.json                    # Metadata (video composition, source recording, object)
 │   ├── <episode_id>_capture_node-camera-image.mp4  # Light-based camera
 │   ├── <episode_id>_hama1.mp4                      # Left-mounted camera
 │   ├── <episode_id>_hama2.mp4                      # Right-mounted camera
