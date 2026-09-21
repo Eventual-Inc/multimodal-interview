@@ -38,6 +38,27 @@ The browser UI plays the four cameras, plots force / gripper / pose, and shows a
 
 Action labels come from [`spans_data.json`](spans_data.json) (keyed by clip folder id). It covers the train and validation clips; test labels are withheld, so test clips show no timeline.
 
+### Visual Embeddings
+
+Each clip folder ships a `<episode_id>_dinov2.h5` with DINOv2 ViT-B/14 (`facebook/dinov2-base`)
+CLS features, so you do not need a GPU to get visual features. Frames are sampled at 2 Hz per
+camera:
+
+```
+<camera>/features     (N, 768) float16  # CLS token
+<camera>/frame_index  (N,)     int32    # index into the mp4
+<camera>/timestamp    (N,)     float64  # seconds, same clock as timestamps/<camera> in the telemetry h5
+```
+
+```python
+import h5py
+with h5py.File("data/train/<episode_id>/<episode_id>_dinov2.h5") as f:
+    feats = f["hand/features"][:]      # (N, 768)
+    t = f["hand/timestamp"][:]         # align with robot_state via timestamps/
+```
+
+The mp4s remain in each folder, so you can also use your own encoder or sample rate.
+
 ### Dataset Structure
 
 Located at `s3://multimodal-interview/reassemble/`, split into `train/`, `validation/` and
@@ -77,6 +98,7 @@ train/
 │   ├── <episode_id>_hama1.mp4                      # Left-mounted camera
 │   ├── <episode_id>_hama2.mp4                      # Right-mounted camera
 │   ├── <episode_id>_hand.mp4                       # Wrist-mounted camera (on robot)
+│   ├── <episode_id>_dinov2.h5                      # Precomputed DINOv2 frame embeddings (2 Hz)
 ├── <episode_id>/
 │   ├── ...
 ├── ...
