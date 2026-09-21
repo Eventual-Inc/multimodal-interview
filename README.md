@@ -4,13 +4,9 @@ You can find the full instructions on Notion [here](https://app.notion.com/p/Pub
 
 ### Getting Started
 
-Requires [uv](https://docs.astral.sh/uv/) and credentials from the interview organizers.
+Requires [uv](https://docs.astral.sh/uv/). The read-only dataset credentials are in `.env`.
 
 ```bash
-# Fill in AWS credentials in .env.template
-cp .env.template .env
-# Fill in AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
-
 # Download dataset
 uv run scripts/download_dataset.py               # all splits to `./data/`
 uv run scripts/download_dataset.py --split train # or one split at a time
