@@ -8,11 +8,15 @@ cp .env.template .env
 # Fill in AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
 
 # Download dataset
-uv run scripts/download_dataset.py # Download all → ./data/
+uv run scripts/download_dataset.py # Download all episodes to `./data/`
 
 # Visualize a local episode / span folder
 uv run scripts/visualize.py
 ```
+
+The following URL should open in your browser: `http://localhost:8765`, that looks like so:
+
+![Local Viewer](./visualization-screenshot.png)
 
 Check `download_dataset.py` for more options.
 
@@ -37,6 +41,32 @@ Located at `s3://reassemble/episodes/`
 train/
 ├── <episode_id>/
 │   ├── <episode_id>.h5                             # Raw telemetry data
+│   ├──📁 robot_state
+│   │   ├──📄 compensated_base_force - N_bf x 3 (x, y, z)
+│   │   ├──📄 compenseted_base_torque - N_bt x 3 (x, y, z)
+│   │   ├──📄 gripper_positions - N_grip x 2 (left, right)
+│   │   ├──📄 joint_efforts - N_je x 7 (one for each joint)
+│   │   ├──📄 joint_positions - N_jp x 7 (one for each joint)
+│   │   ├──📄 joint_velocities - N_jv x 7 (one for each joint)
+│   │   ├──📄 measured_force - N_mf x 3 (x, y, z)
+│   │   ├──📄 measured_torque - N_mt x 7 (x, y, z)
+│   │   ├──📄 pose - N_poses x 7 (x, y, z, qw, qx, qy, qz)
+│   │   └──📄 velocity - N_vels x 7 (x, y, z, ω, γ, θ)
+│   ├──📁 timestamps
+│   │   ├──📄 hama1 - N_hama1 x 1
+│   │   ├──📄 hama2 - N_hama1 x 1
+│   │   ├──📄 hand - N_hand x 1
+│   │   ├──📄 capture_node - N_capture x 1
+│   │   ├──📄 compensated_base_force - N_bf x 1
+│   │   ├──📄 compenseted_base_torque - N_bt x 1
+│   │   ├──📄 gripper_positions - N_grip x 1
+│   │   ├──📄 joint_efforts - N_je x 1
+│   │   ├──📄 joint_positions - N_jp x 1
+│   │   ├──📄 joint_velocities - N_jv x 1
+│   │   ├──📄 measured_force - N_mf x 1
+│   │   ├──📄 measured_torque - N_mt x 1
+│   │   ├──📄 pose - N_poses x 1
+│   │   └──📄 velocity - N_vels x 1
 │   ├── <episode_id>.videos.json                    # Metadata (video composition, span labels, etc)
 │   ├── <episode_id>_capture_node-camera-image.mp4  # Light-based camera
 │   ├── <episode_id>_hama1.mp4                      # Left-mounted camera
