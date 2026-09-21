@@ -332,7 +332,7 @@ def discover_episode_dirs(data_dir: Path) -> list[Path]:
         return False
 
     # Split layout
-    for split in ("train", "test"):
+    for split in ("train", "validation", "test"):
         split_dir = data_dir / split
         if split_dir.is_dir():
             for child in sorted(split_dir.iterdir()):
@@ -341,7 +341,7 @@ def discover_episode_dirs(data_dir: Path) -> list[Path]:
 
     # Flat layout
     for child in sorted(data_dir.iterdir()):
-        if child.name in ("train", "test"):
+        if child.name in ("train", "validation", "test"):
             continue
         if is_episode_dir(child):
             found.append(child)

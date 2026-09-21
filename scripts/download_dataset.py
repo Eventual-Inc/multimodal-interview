@@ -11,7 +11,7 @@ Reads AWS credentials / endpoint from a `.env` file in the template repo root
 Example:
   uv run scripts/download_dataset.py
   uv run scripts/download_dataset.py --split train
-  uv run scripts/download_dataset.py --split train --episode 2025-01-09-13-57-17
+  uv run scripts/download_dataset.py --split train --episode 0000_ethernet_11.7_66.5
   uv run scripts/download_dataset.py --dry-run
 """
 
@@ -31,7 +31,8 @@ from botocore.exceptions import ClientError
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-DEFAULT_S3_URI = "s3://reassemble/episodes"
+DEFAULT_S3_URI = "s3://multimodal-interview/reassemble"
+SPLITS = ("train", "validation", "test")
 DEFAULT_DEST = ROOT / "data"
 DEFAULT_WORKERS = 8
 
@@ -129,15 +130,11 @@ def make_s3_client():
 class RemoteObject:
     key: str
     size: int
-    rel_path: str  # path under dest (e.g. train/<id>/file.h5 or <id>/file.h5)
+    rel_path: str  # path under dest: <split>/<episode_id>/file
 
     @property
     def split(self) -> str:
-        """Return train/test if present, else a bucket label for summaries."""
-        first = self.rel_path.split("/", 1)[0]
-        if first in ("train", "test"):
-            return first
-        return "episodes"
+        return self.rel_path.split("/", 1)[0]
 
 
 def list_objects(
@@ -148,60 +145,28 @@ def list_objects(
     split: str | None,
     episodes: set[str] | None,
 ) -> list[RemoteObject]:
-    """List matching objects under the dataset prefix.
-
-    Supports either layout under the URI prefix:
-      - split:   train|test/<episode_id>/...
-      - flat:    <episode_id>/...
-    """
+    """List objects under <prefix>/<split>/<episode_id>/."""
     base = prefix.rstrip("/")
     list_prefix = f"{base}/" if base else ""
     if split:
         list_prefix = f"{list_prefix}{split}/"
         if episodes and len(episodes) == 1:
             list_prefix = f"{list_prefix}{next(iter(episodes))}/"
-    elif episodes and len(episodes) == 1:
-        list_prefix = f"{list_prefix}{next(iter(episodes))}/"
 
     objects: list[RemoteObject] = []
     paginator = client.get_paginator("list_objects_v2")
     for page in paginator.paginate(Bucket=bucket, Prefix=list_prefix):
         for item in page.get("Contents") or []:
             key = item["Key"]
-            if key.endswith("/"):
+            if key.endswith("/") or not key.startswith(f"{base}/"):
                 continue
-            # Strip the dataset prefix so local layout mirrors train|test/... or <id>/...
-            if base and key.startswith(base + "/"):
-                rel = key[len(base) + 1 :]
-            elif not base:
-                rel = key
-            else:
-                continue
-
+            rel = key[len(base) + 1 :]
             parts = rel.split("/")
-            if len(parts) < 2:
+            if len(parts) < 3 or parts[0] not in SPLITS:
+                continue  # skip splits.json and anything else beside the clips
+            if episodes and parts[1] not in episodes:
                 continue
-
-            if parts[0] in ("train", "test"):
-                if len(parts) < 3:
-                    continue
-                obj_split, episode_id = parts[0], parts[1]
-                if split and obj_split != split:
-                    continue
-                if episodes and episode_id not in episodes:
-                    continue
-            else:
-                # Flat layout: <episode_id>/files...
-                if split:
-                    # User asked for a split folder that this object is not under.
-                    continue
-                episode_id = parts[0]
-                if episodes and episode_id not in episodes:
-                    continue
-
-            objects.append(
-                RemoteObject(key=key, size=int(item["Size"]), rel_path=rel)
-            )
+            objects.append(RemoteObject(key=key, size=int(item["Size"]), rel_path=rel))
 
     objects.sort(key=lambda o: o.rel_path)
     return objects
@@ -287,7 +252,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     p.add_argument(
         "--split",
-        choices=("train", "test"),
+        choices=SPLITS,
         default=None,
         help="Only download this split",
     )

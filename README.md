@@ -8,7 +8,8 @@ cp .env.template .env
 # Fill in AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
 
 # Download dataset
-uv run scripts/download_dataset.py # Download all episodes to `./data/`
+uv run scripts/download_dataset.py               # all splits to `./data/`
+uv run scripts/download_dataset.py --split train # or one split at a time
 
 # Visualize a local episode / span folder
 uv run scripts/visualize.py
@@ -31,11 +32,13 @@ uv run scripts/visualize.py
 
 The browser UI plays the four cameras, plots force / gripper / pose, and shows a clickable high-level + low-level action timeline (Pick, Insert, Place, …) synced to playback.
 
-Action labels come from [`spans_data.json`](spans_data.json) (keyed by clip folder id under `data/`). Per-episode JSON or HDF5 `segments_info` are used as fallbacks if present.
+Action labels come from [`spans_data.json`](spans_data.json) (keyed by clip folder id). It covers the train and validation clips; test labels are withheld, so test clips show no timeline.
 
 ### Dataset Structure
 
-Located at `s3://reassemble/episodes/`
+Located at `s3://multimodal-interview/reassemble/`, split into `train/`, `validation/` and
+`test/`. `splits.json` beside them lists the clip ids of each split. No recording is split
+across sets: every clip cut from the same source recording sits in one split.
 
 ```
 train/
@@ -67,7 +70,7 @@ train/
 │   │   ├──📄 measured_torque - N_mt x 1
 │   │   ├──📄 pose - N_poses x 1
 │   │   └──📄 velocity - N_vels x 1
-│   ├── <episode_id>.videos.json                    # Metadata (video composition, span labels, etc)
+│   ├── <episode_id>.videos.json                    # Metadata (video composition, source recording, object)
 │   ├── <episode_id>_capture_node-camera-image.mp4  # Light-based camera
 │   ├── <episode_id>_hama1.mp4                      # Left-mounted camera
 │   ├── <episode_id>_hama2.mp4                      # Right-mounted camera
@@ -75,6 +78,9 @@ train/
 ├── <episode_id>/
 │   ├── ...
 ├── ...
+validation/
+...
 test/
 ...
+splits.json                                         # clip ids per split
 ```
