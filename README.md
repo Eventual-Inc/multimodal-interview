@@ -1,4 +1,4 @@
-# Eventual Multimodal Practitionr Interview:
+# Eventual Multimodal Practitioners Interview
 
 You can find the full instructions on Notion [here](https://app.notion.com/p/Public-Multimodal-Practitioners-Question-v2-3d7091bd863480cd8207cc0f4ac77b07?source=copy_link).
 
