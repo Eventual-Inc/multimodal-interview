@@ -1,0 +1,90 @@
+HELDOUT n_fit=134 seq_exact=0.3881 fit_seq_exact=0.9776 mae=0.0945 within1s=0.9904 thr=0.7
+curve0.25 fold 0 seed 0 frac 0.25 train+validation: seq_exact=0.4851 mae=0.1101 within1s=0.9885 n=134
+HELDOUT n_fit=131 seq_exact=0.4179 fit_seq_exact=0.9542 mae=0.1068 within1s=0.9896 thr=0.7
+curve0.25 fold 0 seed 1 frac 0.25 train+validation: seq_exact=0.5224 mae=0.1065 within1s=0.9881 n=134
+HELDOUT n_fit=149 seq_exact=0.3806 fit_seq_exact=0.8792 mae=0.0847 within1s=0.9951 thr=0.3
+curve0.25 fold 0 seed 2 frac 0.25 train+validation: seq_exact=0.4478 mae=0.0961 within1s=0.9850 n=134
+HELDOUT n_fit=135 seq_exact=0.4060 fit_seq_exact=0.9852 mae=0.1045 within1s=0.9782 thr=0.7
+curve0.25 fold 1 seed 0 frac 0.25 train+validation: seq_exact=0.4361 mae=0.1265 within1s=0.9728 n=133
+HELDOUT n_fit=136 seq_exact=0.2707 fit_seq_exact=0.8015 mae=0.0785 within1s=0.9907 thr=0.6
+curve0.25 fold 1 seed 1 frac 0.25 train+validation: seq_exact=0.3609 mae=0.0907 within1s=0.9875 n=133
+HELDOUT n_fit=147 seq_exact=0.2481 fit_seq_exact=0.9592 mae=0.0787 within1s=1.0000 thr=0.4
+curve0.25 fold 1 seed 2 frac 0.25 train+validation: seq_exact=0.3534 mae=0.0820 within1s=1.0000 n=133
+HELDOUT n_fit=146 seq_exact=0.3986 fit_seq_exact=0.9384 mae=0.1033 within1s=0.9894 thr=0.6
+curve0.25 fold 2 seed 0 frac 0.25 train+validation: seq_exact=0.4058 mae=0.1298 within1s=0.9740 n=138
+HELDOUT n_fit=139 seq_exact=0.3333 fit_seq_exact=0.7482 mae=0.1011 within1s=0.9819 thr=0.3
+curve0.25 fold 2 seed 1 frac 0.25 train+validation: seq_exact=0.5072 mae=0.1919 within1s=0.9726 n=138
+HELDOUT n_fit=154 seq_exact=0.5000 fit_seq_exact=0.9610 mae=0.1031 within1s=0.9795 thr=0.6
+curve0.25 fold 2 seed 2 frac 0.25 train+validation: seq_exact=0.5362 mae=0.1256 within1s=0.9730 n=138
+HELDOUT n_fit=142 seq_exact=0.4130 fit_seq_exact=0.9085 mae=0.0707 within1s=1.0000 thr=0.7
+curve0.25 fold 3 seed 0 frac 0.25 train+validation: seq_exact=0.5000 mae=0.0762 within1s=1.0000 n=184
+HELDOUT n_fit=129 seq_exact=0.4402 fit_seq_exact=0.9535 mae=0.0804 within1s=0.9928 thr=0.7
+curve0.25 fold 3 seed 1 frac 0.25 train+validation: seq_exact=0.5109 mae=0.0845 within1s=0.9938 n=184
+HELDOUT n_fit=148 seq_exact=0.3750 fit_seq_exact=0.7703 mae=0.0705 within1s=0.9903 thr=0.7
+curve0.25 fold 3 seed 2 frac 0.25 train+validation: seq_exact=0.4946 mae=0.0830 within1s=0.9908 n=184
+HELDOUT n_fit=147 seq_exact=0.3630 fit_seq_exact=0.8163 mae=0.0801 within1s=0.9953 thr=0.4
+curve0.25 fold 4 seed 0 frac 0.25 train+validation: seq_exact=0.4521 mae=0.0995 within1s=0.9937 n=146
+HELDOUT n_fit=156 seq_exact=0.3836 fit_seq_exact=0.9231 mae=0.1056 within1s=0.9821 thr=0.5
+curve0.25 fold 4 seed 1 frac 0.25 train+validation: seq_exact=0.4247 mae=0.1119 within1s=0.9839 n=146
+HELDOUT n_fit=149 seq_exact=0.3356 fit_seq_exact=0.8725 mae=0.0758 within1s=1.0000 thr=0.7
+curve0.25 fold 4 seed 2 frac 0.25 train+validation: seq_exact=0.4247 mae=0.1154 within1s=0.9820 n=146
+HELDOUT n_fit=284 seq_exact=0.6119 fit_seq_exact=0.9789 mae=0.1231 within1s=0.9915 thr=0.7
+curve0.5 fold 0 seed 0 frac 0.5 train+validation: seq_exact=0.6567 mae=0.1207 within1s=0.9943 n=134
+HELDOUT n_fit=280 seq_exact=0.6343 fit_seq_exact=0.9607 mae=0.1185 within1s=0.9941 thr=0.5
+curve0.5 fold 0 seed 1 frac 0.5 train+validation: seq_exact=0.7239 mae=0.1277 within1s=0.9897 n=134
+HELDOUT n_fit=285 seq_exact=0.5821 fit_seq_exact=0.9509 mae=0.1180 within1s=0.9829 thr=0.7
+curve0.5 fold 0 seed 2 frac 0.5 train+validation: seq_exact=0.6493 mae=0.1256 within1s=0.9754 n=134
+HELDOUT n_fit=271 seq_exact=0.5639 fit_seq_exact=0.9963 mae=0.1112 within1s=0.9883 thr=0.7
+curve0.5 fold 1 seed 0 frac 0.5 train+validation: seq_exact=0.6090 mae=0.1183 within1s=0.9857 n=133
+HELDOUT n_fit=280 seq_exact=0.4436 fit_seq_exact=0.9821 mae=0.1213 within1s=0.9932 thr=0.7
+curve0.5 fold 1 seed 1 frac 0.5 train+validation: seq_exact=0.4737 mae=0.1190 within1s=0.9820 n=133
+HELDOUT n_fit=280 seq_exact=0.5414 fit_seq_exact=0.9857 mae=0.1712 within1s=0.9945 thr=0.7
+curve0.5 fold 1 seed 2 frac 0.5 train+validation: seq_exact=0.6165 mae=0.1757 within1s=0.9890 n=133
+HELDOUT n_fit=281 seq_exact=0.6449 fit_seq_exact=0.9680 mae=0.1076 within1s=0.9813 thr=0.7
+curve0.5 fold 2 seed 0 frac 0.5 train+validation: seq_exact=0.6957 mae=0.1228 within1s=0.9771 n=138
+HELDOUT n_fit=278 seq_exact=0.5580 fit_seq_exact=0.9173 mae=0.1039 within1s=0.9910 thr=0.5
+curve0.5 fold 2 seed 1 frac 0.5 train+validation: seq_exact=0.7101 mae=0.1331 within1s=0.9772 n=138
+HELDOUT n_fit=280 seq_exact=0.6449 fit_seq_exact=0.9286 mae=0.0976 within1s=0.9906 thr=0.4
+curve0.5 fold 2 seed 2 frac 0.5 train+validation: seq_exact=0.7391 mae=0.1301 within1s=0.9812 n=138
+HELDOUT n_fit=257 seq_exact=0.6304 fit_seq_exact=0.9572 mae=0.0784 within1s=0.9971 thr=0.7
+curve0.5 fold 3 seed 0 frac 0.5 train+validation: seq_exact=0.7446 mae=0.0944 within1s=0.9939 n=184
+HELDOUT n_fit=244 seq_exact=0.5435 fit_seq_exact=0.9549 mae=0.1278 within1s=0.9892 thr=0.6
+curve0.5 fold 3 seed 1 frac 0.5 train+validation: seq_exact=0.6304 mae=0.1169 within1s=0.9873 n=184
+HELDOUT n_fit=277 seq_exact=0.6250 fit_seq_exact=0.9422 mae=0.0917 within1s=0.9910 thr=0.7
+curve0.5 fold 3 seed 2 frac 0.5 train+validation: seq_exact=0.6902 mae=0.0979 within1s=0.9919 n=184
+HELDOUT n_fit=281 seq_exact=0.6918 fit_seq_exact=0.9786 mae=0.1660 within1s=0.9868 thr=0.7
+curve0.5 fold 4 seed 0 frac 0.5 train+validation: seq_exact=0.6918 mae=0.1013 within1s=0.9893 n=146
+HELDOUT n_fit=292 seq_exact=0.6507 fit_seq_exact=0.9760 mae=0.1161 within1s=0.9825 thr=0.7
+curve0.5 fold 4 seed 1 frac 0.5 train+validation: seq_exact=0.7466 mae=0.1127 within1s=0.9847 n=146
+HELDOUT n_fit=281 seq_exact=0.5753 fit_seq_exact=0.9822 mae=0.0983 within1s=0.9970 thr=0.7
+curve0.5 fold 4 seed 2 frac 0.5 train+validation: seq_exact=0.6370 mae=0.1063 within1s=0.9946 n=146
+HELDOUT n_fit=407 seq_exact=0.6418 fit_seq_exact=0.9754 mae=0.1155 within1s=0.9942 thr=0.5
+curve0.75 fold 0 seed 0 frac 0.75 train+validation: seq_exact=0.7164 mae=0.1213 within1s=0.9887 n=134
+HELDOUT n_fit=421 seq_exact=0.6716 fit_seq_exact=0.9905 mae=0.1255 within1s=0.9836 thr=0.7
+curve0.75 fold 0 seed 1 frac 0.75 train+validation: seq_exact=0.7388 mae=0.1298 within1s=0.9815 n=134
+HELDOUT n_fit=415 seq_exact=0.6940 fit_seq_exact=0.9904 mae=0.1172 within1s=0.9895 thr=0.7
+curve0.75 fold 0 seed 2 frac 0.75 train+validation: seq_exact=0.7090 mae=0.1226 within1s=0.9862 n=134
+HELDOUT n_fit=407 seq_exact=0.5789 fit_seq_exact=0.9656 mae=0.1050 within1s=0.9922 thr=0.6
+curve0.75 fold 1 seed 0 frac 0.75 train+validation: seq_exact=0.6015 mae=0.1125 within1s=0.9857 n=133
+HELDOUT n_fit=419 seq_exact=0.5865 fit_seq_exact=0.9881 mae=0.1077 within1s=0.9917 thr=0.7
+curve0.75 fold 1 seed 1 frac 0.75 train+validation: seq_exact=0.6165 mae=0.1173 within1s=0.9903 n=133
+HELDOUT n_fit=412 seq_exact=0.5639 fit_seq_exact=0.9320 mae=0.1044 within1s=0.9973 thr=0.6
+curve0.75 fold 1 seed 2 frac 0.75 train+validation: seq_exact=0.6541 mae=0.1164 within1s=0.9915 n=133
+HELDOUT n_fit=403 seq_exact=0.6594 fit_seq_exact=0.8908 mae=0.1076 within1s=0.9899 thr=0.6
+curve0.75 fold 2 seed 0 frac 0.75 train+validation: seq_exact=0.7899 mae=0.1236 within1s=0.9787 n=138
+HELDOUT n_fit=418 seq_exact=0.7609 fit_seq_exact=0.9856 mae=0.1308 within1s=0.9850 thr=0.7
+curve0.75 fold 2 seed 1 frac 0.75 train+validation: seq_exact=0.7971 mae=0.1378 within1s=0.9842 n=138
+HELDOUT n_fit=415 seq_exact=0.6377 fit_seq_exact=0.9205 mae=0.0995 within1s=0.9905 thr=0.7
+curve0.75 fold 2 seed 2 frac 0.75 train+validation: seq_exact=0.7464 mae=0.1274 within1s=0.9788 n=138
+HELDOUT n_fit=379 seq_exact=0.7446 fit_seq_exact=0.9763 mae=0.0943 within1s=0.9931 thr=0.6
+curve0.75 fold 3 seed 0 frac 0.75 train+validation: seq_exact=0.7554 mae=0.0982 within1s=0.9905 n=184
+HELDOUT n_fit=366 seq_exact=0.7717 fit_seq_exact=0.9781 mae=0.0969 within1s=0.9941 thr=0.7
+curve0.75 fold 3 seed 1 frac 0.75 train+validation: seq_exact=0.7717 mae=0.1020 within1s=0.9913 n=184
+HELDOUT n_fit=391 seq_exact=0.7283 fit_seq_exact=0.9847 mae=0.0913 within1s=0.9938 thr=0.7
+curve0.75 fold 3 seed 2 frac 0.75 train+validation: seq_exact=0.7500 mae=0.0934 within1s=0.9940 n=184
+HELDOUT n_fit=422 seq_exact=0.7740 fit_seq_exact=0.9953 mae=0.1006 within1s=0.9923 thr=0.7
+curve0.75 fold 4 seed 0 frac 0.75 train+validation: seq_exact=0.8151 mae=0.1238 within1s=0.9871 n=146
+HELDOUT n_fit=397 seq_exact=0.7671 fit_seq_exact=0.9798 mae=0.1059 within1s=0.9900 thr=0.7
+curve0.75 fold 4 seed 1 frac 0.75 train+validation: seq_exact=0.8014 mae=0.1408 within1s=0.9852 n=146
+HELDOUT n_fit=409 seq_exact=0.7329 fit_seq_exact=0.9878 mae=0.1065 within1s=0.9907 thr=0.7
+curve0.75 fold 4 seed 2 frac 0.75 train+validation: seq_exact=0.7877 mae=0.1087 within1s=0.9859 n=146

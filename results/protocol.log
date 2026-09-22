@@ -1,0 +1,75 @@
+fit 543 clips / 90 episodes, select on 58, hold out 134 clips / 26 episodes
+success pos_weight 0.28  boundary pos_weight 33.08
+best selection sequence_exact 0.7586
+HELDOUT n_fit=543 seq_exact=0.7164 mae=0.1224 within1s=0.9913 thr=0.7
+fold 0 seed 0 frac 1.0 train+validation: seq_exact=0.7687 mae=0.1241 within1s=0.9871 n=134
+fit 543 clips / 90 episodes, select on 58, hold out 134 clips / 26 episodes
+success pos_weight 0.28  boundary pos_weight 33.08
+best selection sequence_exact 0.7759
+HELDOUT n_fit=543 seq_exact=0.7463 mae=0.1252 within1s=0.9877 thr=0.7
+fold 0 seed 1 frac 1.0 train+validation: seq_exact=0.7687 mae=0.1282 within1s=0.9871 n=134
+fit 543 clips / 90 episodes, select on 58, hold out 134 clips / 26 episodes
+success pos_weight 0.28  boundary pos_weight 33.08
+best selection sequence_exact 0.7931
+HELDOUT n_fit=543 seq_exact=0.7537 mae=0.1266 within1s=0.9854 thr=0.6
+fold 0 seed 2 frac 1.0 train+validation: seq_exact=0.7463 mae=0.1264 within1s=0.9842 n=134
+fit 544 clips / 90 episodes, select on 58, hold out 133 clips / 26 episodes
+success pos_weight 0.29  boundary pos_weight 33.07
+best selection sequence_exact 0.6724
+HELDOUT n_fit=544 seq_exact=0.6617 mae=0.1106 within1s=0.9961 thr=0.7
+fold 1 seed 0 frac 1.0 train+validation: seq_exact=0.6391 mae=0.1094 within1s=0.9953 n=133
+fit 544 clips / 90 episodes, select on 58, hold out 133 clips / 26 episodes
+success pos_weight 0.29  boundary pos_weight 33.07
+best selection sequence_exact 0.6552
+HELDOUT n_fit=544 seq_exact=0.6692 mae=0.1137 within1s=0.9917 thr=0.7
+fold 1 seed 1 frac 1.0 train+validation: seq_exact=0.7293 mae=0.1147 within1s=0.9944 n=133
+fit 544 clips / 90 episodes, select on 58, hold out 133 clips / 26 episodes
+success pos_weight 0.29  boundary pos_weight 33.07
+best selection sequence_exact 0.6379
+HELDOUT n_fit=544 seq_exact=0.6466 mae=0.1320 within1s=0.9868 thr=0.7
+fold 1 seed 2 frac 1.0 train+validation: seq_exact=0.6541 mae=0.1228 within1s=0.9825 n=133
+fit 539 clips / 90 episodes, select on 58, hold out 138 clips / 26 episodes
+success pos_weight 0.28  boundary pos_weight 33.79
+best selection sequence_exact 0.6724
+HELDOUT n_fit=539 seq_exact=0.7971 mae=0.1215 within1s=0.9846 thr=0.6
+fold 2 seed 0 frac 1.0 train+validation: seq_exact=0.8333 mae=0.1171 within1s=0.9871 n=138
+fit 539 clips / 90 episodes, select on 58, hold out 138 clips / 26 episodes
+success pos_weight 0.28  boundary pos_weight 33.79
+best selection sequence_exact 0.6724
+HELDOUT n_fit=539 seq_exact=0.7899 mae=0.1195 within1s=0.9853 thr=0.7
+fold 2 seed 1 frac 1.0 train+validation: seq_exact=0.8406 mae=0.1186 within1s=0.9820 n=138
+fit 539 clips / 90 episodes, select on 58, hold out 138 clips / 26 episodes
+success pos_weight 0.28  boundary pos_weight 33.79
+best selection sequence_exact 0.6379
+HELDOUT n_fit=539 seq_exact=0.7319 mae=0.1300 within1s=0.9851 thr=0.5
+fold 2 seed 2 frac 1.0 train+validation: seq_exact=0.8261 mae=0.1390 within1s=0.9773 n=138
+fit 493 clips / 90 episodes, select on 58, hold out 184 clips / 26 episodes
+success pos_weight 0.28  boundary pos_weight 33.61
+best selection sequence_exact 0.6897
+HELDOUT n_fit=493 seq_exact=0.7283 mae=0.0858 within1s=0.9975 thr=0.7
+fold 3 seed 0 frac 1.0 train+validation: seq_exact=0.7446 mae=0.1016 within1s=0.9894 n=184
+fit 493 clips / 90 episodes, select on 58, hold out 184 clips / 26 episodes
+success pos_weight 0.28  boundary pos_weight 33.61
+best selection sequence_exact 0.6552
+HELDOUT n_fit=493 seq_exact=0.7500 mae=0.0928 within1s=0.9943 thr=0.7
+fold 3 seed 1 frac 1.0 train+validation: seq_exact=0.7826 mae=0.0988 within1s=0.9894 n=184
+fit 493 clips / 90 episodes, select on 58, hold out 184 clips / 26 episodes
+success pos_weight 0.28  boundary pos_weight 33.61
+best selection sequence_exact 0.7069
+HELDOUT n_fit=493 seq_exact=0.7826 mae=0.0990 within1s=0.9917 thr=0.7
+fold 3 seed 2 frac 1.0 train+validation: seq_exact=0.7772 mae=0.1086 within1s=0.9887 n=184
+fit 531 clips / 91 episodes, select on 58, hold out 146 clips / 25 episodes
+success pos_weight 0.28  boundary pos_weight 33.26
+best selection sequence_exact 0.7069
+HELDOUT n_fit=531 seq_exact=0.7603 mae=0.1085 within1s=0.9850 thr=0.7
+fold 4 seed 0 frac 1.0 train+validation: seq_exact=0.8356 mae=0.1361 within1s=0.9806 n=146
+fit 531 clips / 91 episodes, select on 58, hold out 146 clips / 25 episodes
+success pos_weight 0.28  boundary pos_weight 33.26
+best selection sequence_exact 0.6724
+HELDOUT n_fit=531 seq_exact=0.7534 mae=0.1002 within1s=0.9921 thr=0.7
+fold 4 seed 1 frac 1.0 train+validation: seq_exact=0.8151 mae=0.1344 within1s=0.9892 n=146
+fit 531 clips / 91 episodes, select on 58, hold out 146 clips / 25 episodes
+success pos_weight 0.28  boundary pos_weight 33.26
+best selection sequence_exact 0.6724
+HELDOUT n_fit=531 seq_exact=0.7740 mae=0.1550 within1s=0.9853 thr=0.5
+fold 4 seed 2 frac 1.0 train+validation: seq_exact=0.8082 mae=0.1379 within1s=0.9854 n=146

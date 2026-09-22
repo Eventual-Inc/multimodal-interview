@@ -104,3 +104,64 @@ test/
 ...
 splits.json                                         # clip ids per split
 ```
+
+## Solution
+
+Per-frame features at 2 Hz (four DINOv2 CLS streams plus telemetry bin statistics) feed a
+dilated temporal CNN with three heads: per-frame verb, per-frame boundary, and per-span
+success. A beam decoder then picks the cut set and the token per segment together, under a
+trigram grammar and a log-normal duration model fitted on train. The grammar rejects
+sequences the per-frame heads like but the task never produces.
+
+```bash
+uv run scripts/build_features.py                       # cache 2 Hz features to ./features
+uv run scripts/train_heads.py --fold 0 --out runs/cv0  # one fit, ~85 s on one GPU
+uv run scripts/decode.py --runs runs/cv0 ... runs/cv4 --split test --out predictions.json
+```
+
+### Test result
+
+Five-model ensemble, beam decode: **sequence_exact 0.8217**, boundary MAE **0.112 s**,
+within 1 s 0.992, over 129 test clips.
+
+### Measurement
+
+One split gives a number with no error bar. `scripts/protocol.sh` pools train and validation
+(735 clips, 129 episodes), holds out one fifth of the episodes, selects the checkpoint and
+the threshold on one episode in eight of the rest, and repeats over 5 folds x 3 seeds.
+
+Held-out sequence_exact: mean **76.8**, standard deviation 6.2. Almost all of that spread
+comes from the fold (6.3 between fold means), not from the seed (2.5 within a fold). A change
+is worth shipping only if it wins a paired comparison over the same 15 runs.
+
+### What did not work
+
+| config | mean | paired gain | sd of pairs |
+|---|---|---|---|
+| baseline | 76.8 | — | — |
+| time crop 70-100% | 74.0 | -2.8 | 3.9 |
+| speed 0.8-1.25x | 78.1 | +1.3 | 2.7 |
+| camera dropout | 78.6 | +1.8 | 3.5 |
+| all three | 77.8 | +1.0 | 3.1 |
+
+Camera dropout and the speed change each gain about two standard errors, and neither clears
+one standard deviation of the paired differences. The fit-to-held-out gap does fall, from 25.1
+points to 19.0 with all three, so the augmentations do reduce overfit; they just do not buy
+much accuracy.
+
+### Where the accuracy is
+
+Episodes, not clips. `--frac` subsamples whole episodes, so correlated clips do not leak
+across the curve.
+
+| fit episodes | held-out sequence_exact |
+|---|---|
+| 22 | 45.7 |
+| 45 | 66.8 |
+| 67 | 73.7 |
+| 90 | 76.8 |
+
+The curve bends. Near the top, 67 to 90 episodes gives +3.1 points, near +7 points per
+doubling. More labelled episodes beat more model work by a wide margin.
+
+Raw run output for every number above is in [`results/`](results/).
