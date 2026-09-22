@@ -4,33 +4,49 @@ You can find the full instructions on Notion [here](https://app.notion.com/p/Pub
 
 ### Getting Started
 
+Pick whichever setup you're most comfortable with. The full dataset (~10 GB) is already on the
+Modal volume `reassemble` in our workspace, so on Modal there's nothing to download.
+
+#### Option A: Modal Notebook (no setup)
+
+1. Accept the invite to the `eventual-interview` Modal workspace.
+2. Open [modal.com/notebooks](https://modal.com/notebooks), create a notebook, and attach the `reassemble` volume.
+   It mounts at `/mnt/reassemble` with `train/`, `validation/`, `test/` inside.
+3. Upload `spans_data.json` and `scoring.py` from this repo, or `!git clone` it.
+
+#### Option B: Modal CLI
+
+```bash
+pip install modal
+modal setup                          # log in via browser
+modal profile activate eventual-interview
+modal run modal_app.py               # runs baseline.py on the volume, writes predictions.json
+```
+
+[`modal_app.py`](modal_app.py) mounts the volume at `/data`. Copy it to run your own code.
+
+#### Option C: Local
+
 Requires [uv](https://docs.astral.sh/uv/). The read-only dataset credentials are in `.env`.
 
 ```bash
-# Download dataset
-uv run scripts/download_dataset.py               # all splits to `./data/`
-uv run scripts/download_dataset.py --split train # or one split at a time
+uv run scripts/download_dataset.py --sample 5      # 5 clips per split (~250 MB), good for exploring
+uv run scripts/download_dataset.py --split train   # one split
+uv run scripts/download_dataset.py                 # everything (~10 GB)
 
-# Visualize a local episode / span folder
-uv run scripts/visualize.py
+uv run baseline.py                                 # telemetry-only baseline, scores on validation
 ```
-
-The following URL should open in your browser: `http://localhost:8765`, that looks like so:
-
-![Local Viewer](./visualization-screenshot.png)
-
-Check `download_dataset.py` for more options.
 
 ### Visualize
 
-After something is in `./data/`, open the local viewer:
-
 ```bash
 uv run scripts/visualize.py
-# or: uv run scripts/visualize.py --data data --port 8765 --no-open
 ```
 
-The browser UI plays the four cameras, plots force / gripper / pose, and shows a clickable high-level + low-level action timeline (Pick, Insert, Place, …) synced to playback.
+Opens `http://localhost:8765` (use Chrome; Firefox-based browsers show the videos ~3 s late). It plays
+the four cameras, plots force / gripper / pose, and shows the action timeline, all on a shared playhead.
+
+![Local Viewer](./visualization-screenshot.png)
 
 Action labels come from [`spans_data.json`](spans_data.json) (keyed by clip folder id). It covers the train and validation clips; test labels are withheld, so test clips show no timeline.
 
@@ -66,22 +82,22 @@ train/
 │   ├── <episode_id>.h5                             # Raw telemetry data
 │   ├──📁 robot_state
 │   │   ├──📄 compensated_base_force - N_bf x 3 (x, y, z)
-│   │   ├──📄 compenseted_base_torque - N_bt x 3 (x, y, z)
+│   │   ├──📄 compensated_base_torque - N_bt x 3 (x, y, z)
 │   │   ├──📄 gripper_positions - N_grip x 2 (left, right)
 │   │   ├──📄 joint_efforts - N_je x 7 (one for each joint)
 │   │   ├──📄 joint_positions - N_jp x 7 (one for each joint)
 │   │   ├──📄 joint_velocities - N_jv x 7 (one for each joint)
 │   │   ├──📄 measured_force - N_mf x 3 (x, y, z)
-│   │   ├──📄 measured_torque - N_mt x 7 (x, y, z)
+│   │   ├──📄 measured_torque - N_mt x 3 (x, y, z)
 │   │   ├──📄 pose - N_poses x 7 (x, y, z, qw, qx, qy, qz)
-│   │   └──📄 velocity - N_vels x 7 (x, y, z, ω, γ, θ)
-│   ├──📁 timestamps
+│   │   └──📄 velocity - N_vels x 6 (x, y, z, ω, γ, θ)
+│   ├──📁 timestamps                                # seconds since clip start, one per sample / video frame
 │   │   ├──📄 hama1 - N_hama1 x 1
-│   │   ├──📄 hama2 - N_hama1 x 1
+│   │   ├──📄 hama2 - N_hama2 x 1
 │   │   ├──📄 hand - N_hand x 1
-│   │   ├──📄 capture_node - N_capture x 1
+│   │   ├──📄 capture_node-camera-image - N_capture x 1
 │   │   ├──📄 compensated_base_force - N_bf x 1
-│   │   ├──📄 compenseted_base_torque - N_bt x 1
+│   │   ├──📄 compensated_base_torque - N_bt x 1
 │   │   ├──📄 gripper_positions - N_grip x 1
 │   │   ├──📄 joint_efforts - N_je x 1
 │   │   ├──📄 joint_positions - N_jp x 1
@@ -104,3 +120,6 @@ test/
 ...
 splits.json                                         # clip ids per split
 ```
+
+Use `timestamps/<camera>[i]` for frame times, not the video's own clock: the cameras run at different,
+slightly irregular rates, but each mp4 is encoded at a nominal fps.

@@ -94,11 +94,6 @@
       position: relative; height: 36px; margin-bottom: 6px;
       background: #0c0e13; border-radius: 4px; overflow: hidden;
     }
-    .timeline-row .row-label {
-      position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
-      font-size: 10px; color: var(--muted); z-index: 2; pointer-events: none;
-      text-shadow: 0 0 4px #000;
-    }
     .seg-bar {
       position: absolute; top: 4px; bottom: 4px; border-radius: 3px;
       cursor: pointer; display: flex; align-items: center; padding: 0 6px;
@@ -157,7 +152,7 @@
   <main>
     <div id="emptyState" class="empty panel" hidden>
       No episodes found under <code>data/</code>. Download one first:<br />
-      <code>uv run scripts/download_dataset.py --episode 0000_ethernet_11.7_66.5</code>
+      <code>uv run scripts/download_dataset.py --sample 5</code>
     </div>
 
     <div id="viewer" hidden>
@@ -177,11 +172,7 @@
         <h2>Action timeline</h2>
         <div class="timeline-wrap" id="timeline">
           <div class="timeline-row" id="rowHigh" data-row="high">
-            <span class="row-label">High</span>
-          </div>
-          <div class="timeline-row" id="rowLow" data-row="low">
-            <span class="row-label">Low</span>
-          </div>
+                      </div>
           <div class="playhead" id="playhead" style="left:0"></div>
         </div>
         <div class="legend" id="legend"></div>
@@ -200,10 +191,11 @@
     episodes: [],
     filtered: [],
     episode: null,
-    videos: [],
-    master: null,
+    cams: [],        // { video, ts, fps }
+    t: 0,            // telemetry seconds
     playing: false,
-    syncing: false,
+    playStart: 0,    // performance.now() at play
+    tStart: 0,       // state.t at play
     duration: 0,
     raf: null,
   };
@@ -214,7 +206,6 @@
   const camerasEl = $("cameras");
   const plotsEl = $("plots");
   const rowHigh = $("rowHigh");
-  const rowLow = $("rowLow");
   const playhead = $("playhead");
   const clock = $("clock");
   const activeSeg = $("activeSeg");
@@ -228,38 +219,6 @@
     return t.toFixed(2);
   }
 
-  function setPlayhead(t) {
-    const dur = state.duration || 1;
-    const pct = Math.max(0, Math.min(1, t / dur)) * 100;
-    playhead.style.left = `calc(${pct}% )`;
-  }
-
-  function updateActiveSeg(t) {
-    const segs = state.episode?.segments || [];
-    let high = null;
-    let low = null;
-    for (const s of segs) {
-      if (t >= s.start && t <= s.end) {
-        high = s;
-        for (const c of s.children || []) {
-          if (t >= c.start && t <= c.end) { low = c; break; }
-        }
-        break;
-      }
-    }
-    if (!high) {
-      activeSeg.innerHTML = "—";
-      return;
-    }
-    const hiCls = high.success ? "ok" : "fail";
-    let html = `<span class="${hiCls}">${escapeHtml(high.text)}</span>`;
-    if (low) {
-      const loCls = low.success ? "ok" : "fail";
-      html += ` · <span class="${loCls}">${escapeHtml(low.text)}</span>`;
-    }
-    activeSeg.innerHTML = html;
-  }
-
   function escapeHtml(s) {
     return String(s)
       .replace(/&/g, "&amp;")
@@ -268,48 +227,60 @@
       .replace(/"/g, "&quot;");
   }
 
-  function seekAll(t) {
-    state.syncing = true;
-    for (const v of state.videos) {
-      try {
-        if (Math.abs(v.currentTime - t) > 0.05) v.currentTime = t;
-      } catch (_) {}
+  // Video time showing the last frame captured at or before telemetry time t.
+  function videoTime(cam, t) {
+    const ts = cam.ts;
+    let lo = 0, hi = ts.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (ts[mid] <= t) lo = mid; else hi = mid - 1;
     }
-    state.syncing = false;
+    return (lo + 0.5) / cam.fps;
+  }
+
+  function render(t) {
     clock.textContent = `${fmt(t)} / ${fmt(state.duration)} s`;
-    setPlayhead(t);
-    updateActiveSeg(t);
+    playhead.style.left = `${Math.max(0, Math.min(1, t / (state.duration || 1))) * 100}%`;
+    const seg = (state.episode?.segments || []).find((s) => t >= s.start && t <= s.end);
+    activeSeg.innerHTML = seg
+      ? `<span class="${seg.success ? "ok" : "fail"}">${escapeHtml(seg.text)}</span>`
+      : "—";
     drawPlots(t);
   }
 
-  function onMasterTime() {
-    if (!state.master || state.syncing) return;
-    const t = state.master.currentTime;
-    clock.textContent = `${fmt(t)} / ${fmt(state.duration)} s`;
-    setPlayhead(t);
-    updateActiveSeg(t);
-    drawPlots(t);
-    // Keep followers within ~80ms
-    for (const v of state.videos) {
-      if (v === state.master) continue;
-      if (Math.abs(v.currentTime - t) > 0.08) {
-        try { v.currentTime = t; } catch (_) {}
+  function syncVideos(t, tolerance) {
+    for (const cam of state.cams) {
+      const vt = videoTime(cam, t);
+      if (Math.abs(cam.video.currentTime - vt) > tolerance) {
+        try { cam.video.currentTime = vt; } catch (_) {}
       }
     }
   }
 
-  function tick() {
-    onMasterTime();
-    if (state.playing) state.raf = requestAnimationFrame(tick);
+  function seekAll(t) {
+    state.t = Math.max(0, Math.min(state.duration, t));
+    state.tStart = state.t;
+    state.playStart = performance.now();
+    syncVideos(state.t, 0);
+    render(state.t);
   }
 
-  async function play() {
-    if (!state.master) return;
-    const t = state.master.currentTime;
-    for (const v of state.videos) {
-      try { v.currentTime = t; } catch (_) {}
+  function tick(now) {
+    state.t = state.tStart + (now - state.playStart) / 1000;
+    if (state.t >= state.duration) {
+      state.t = state.duration;
+      pause();
+      return;
     }
-    await Promise.all(state.videos.map((v) => v.play().catch(() => {})));
+    syncVideos(state.t, 0.15);
+    render(state.t);
+    state.raf = requestAnimationFrame(tick);
+  }
+
+  function play() {
+    if (state.t >= state.duration) state.t = 0;
+    seekAll(state.t);
+    for (const cam of state.cams) cam.video.play().catch(() => {});
     state.playing = true;
     btnPlay.textContent = "Pause";
     cancelAnimationFrame(state.raf);
@@ -319,9 +290,9 @@
   function pause() {
     state.playing = false;
     btnPlay.textContent = "Play";
-    for (const v of state.videos) v.pause();
+    for (const cam of state.cams) cam.video.pause();
     cancelAnimationFrame(state.raf);
-    onMasterTime();
+    seekAll(state.t);
   }
 
   function togglePlay() {
@@ -330,49 +301,30 @@
   }
 
   function buildTimeline() {
-    // Clear bars but keep row labels
-    for (const row of [rowHigh, rowLow]) {
-      row.querySelectorAll(".seg-bar").forEach((el) => el.remove());
-    }
-    const segs = state.episode?.segments || [];
+    rowHigh.querySelectorAll(".seg-bar").forEach((el) => el.remove());
     const dur = state.duration || 1;
-
-    function addBar(row, seg) {
+    for (const seg of state.episode?.segments || []) {
       const el = document.createElement("div");
       el.className = "seg-bar " + (seg.success ? "ok" : "fail");
-      const left = (seg.start / dur) * 100;
-      const width = Math.max(0.3, ((seg.end - seg.start) / dur) * 100);
-      el.style.left = `${left}%`;
-      el.style.width = `${width}%`;
+      el.style.left = `${(seg.start / dur) * 100}%`;
+      el.style.width = `${Math.max(0.3, ((seg.end - seg.start) / dur) * 100)}%`;
       el.title = `${seg.text}\n${fmt(seg.start)}–${fmt(seg.end)}s · ${seg.success ? "success" : "fail"}`;
       el.textContent = seg.text;
       el.addEventListener("click", (e) => {
         e.stopPropagation();
         seekAll(seg.start);
-        if (state.playing) play();
       });
-      row.appendChild(el);
+      rowHigh.appendChild(el);
     }
 
-    for (const s of segs) {
-      addBar(rowHigh, s);
-      for (const c of s.children || []) addBar(rowLow, c);
-    }
+    legend.innerHTML =
+      `<span><i class="swatch" style="background:var(--ok)"></i>success</span>` +
+      `<span><i class="swatch" style="background:var(--fail)"></i>failed</span>`;
 
-    legend.innerHTML = "";
-    const ok = document.createElement("span");
-    ok.innerHTML = `<i class="swatch" style="background:var(--ok)"></i>success`;
-    legend.appendChild(ok);
-    const fail = document.createElement("span");
-    fail.innerHTML = `<i class="swatch" style="background:var(--fail)"></i>failed`;
-    legend.appendChild(fail);
-
-    // Click empty timeline to seek
     $("timeline").onclick = (e) => {
       if (e.target.classList.contains("seg-bar")) return;
       const rect = $("timeline").getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width;
-      seekAll(x * dur);
+      seekAll(((e.clientX - rect.left) / rect.width) * dur);
     };
   }
 
@@ -398,7 +350,7 @@
       plotsEl.appendChild(block);
       plotCanvases.push({ canvas, series });
     }
-    drawPlots(state.master?.currentTime || 0);
+    drawPlots(state.t);
   }
 
   function drawPlots(tCursor) {
@@ -478,39 +430,29 @@
 
   function buildCameras() {
     camerasEl.innerHTML = "";
-    state.videos = [];
-    state.master = null;
-    const cams = state.episode?.cameras || [];
-    for (const cam of cams) {
+    state.cams = [];
+    for (const cam of state.episode?.cameras || []) {
       const wrap = document.createElement("div");
       wrap.className = "cam";
       const label = document.createElement("div");
       label.className = "label";
-      label.textContent = cam.label || cam.key;
+      label.textContent = cam.label;
       const video = document.createElement("video");
       video.src = cam.url;
       video.preload = "auto";
       video.playsInline = true;
       video.muted = true;
-      video.controls = false;
+      // Encoded at a fixed fps; play at the camera's real capture rate.
+      const n = cam.ts.length;
+      const rate = n > 1 ? (n - 1) / cam.fps / (cam.ts[n - 1] - cam.ts[0]) : 1;
+      video.addEventListener("loadedmetadata", () => {
+        video.playbackRate = rate;
+        video.currentTime = videoTime(cam, state.t);
+      });
       wrap.appendChild(video);
       wrap.appendChild(label);
       camerasEl.appendChild(wrap);
-      state.videos.push(video);
-      if (cam.key === "hama1" || !state.master) state.master = video;
-    }
-    if (state.master) {
-      state.master.addEventListener("timeupdate", onMasterTime);
-      state.master.addEventListener("loadedmetadata", () => {
-        const vd = state.master.duration;
-        if (Number.isFinite(vd) && vd > state.duration) {
-          state.duration = vd;
-          buildTimeline();
-          drawPlots(0);
-        }
-        clock.textContent = `${fmt(0)} / ${fmt(state.duration)} s`;
-      });
-      state.master.addEventListener("ended", () => pause());
+      state.cams.push({ video, ts: cam.ts, fps: cam.fps });
     }
   }
 
@@ -520,26 +462,18 @@
     if (!res.ok) throw new Error(`Failed to load ${id}`);
     const data = await res.json();
     state.episode = data;
-    state.duration = data.duration || 0;
+    state.duration = data.duration;
 
     $("viewer").hidden = false;
     $("emptyState").hidden = true;
 
     const bits = [];
     if (data.object) bits.push(`<strong>${escapeHtml(data.object)}</strong>`);
-    if (data.original_episode) bits.push(`from ${escapeHtml(data.original_episode)}`);
     bits.push(`${fmt(data.duration)} s`);
-    if (data.segments_source) bits.push(`labels: ${escapeHtml(data.segments_source)}`);
     headerMeta.innerHTML = bits.join(" · ");
 
-    if (!data.segments || !data.segments.length) {
-      segWarn.hidden = false;
-      segWarn.textContent =
-        "No action segments found in this folder. Add a segments list to the episode JSON " +
-        "(or segments_info in the H5) to populate the timeline.";
-    } else {
-      segWarn.hidden = true;
-    }
+    segWarn.hidden = data.segments.length > 0;
+    segWarn.textContent = "No action labels for this clip (test labels are withheld).";
 
     buildCameras();
     buildTimeline();
@@ -577,11 +511,11 @@
 
   btnPlay.addEventListener("click", togglePlay);
   $("btnBack").addEventListener("click", () => {
-    const t = Math.max(0, (state.master?.currentTime || 0) - 1);
+    const t = Math.max(0, (state.t) - 1);
     seekAll(t);
   });
   $("btnFwd").addEventListener("click", () => {
-    const t = Math.min(state.duration, (state.master?.currentTime || 0) + 1);
+    const t = Math.min(state.duration, (state.t) + 1);
     seekAll(t);
   });
   episodeSelect.addEventListener("change", () => loadEpisode(episodeSelect.value));
@@ -599,14 +533,14 @@
       togglePlay();
     } else if (e.code === "ArrowLeft") {
       e.preventDefault();
-      seekAll(Math.max(0, (state.master?.currentTime || 0) - 1));
+      seekAll(Math.max(0, (state.t) - 1));
     } else if (e.code === "ArrowRight") {
       e.preventDefault();
-      seekAll(Math.min(state.duration, (state.master?.currentTime || 0) + 1));
+      seekAll(Math.min(state.duration, (state.t) + 1));
     }
   });
 
-  window.addEventListener("resize", () => drawPlots(state.master?.currentTime || 0));
+  window.addEventListener("resize", () => drawPlots(state.t));
 
   async function init() {
     const res = await fetch("/api/episodes");

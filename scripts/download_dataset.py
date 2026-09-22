@@ -5,10 +5,10 @@
 # ///
 """Copy the interview dataset from Cloudflare R2 (S3-compatible) to local disk.
 
-Reads AWS credentials / endpoint from a `.env` file in the template repo root
-(copy `.env.template` → `.env` and fill in your keys).
+Reads AWS credentials / endpoint from `.env` in the repo root.
 
 Example:
+  uv run scripts/download_dataset.py --sample 5    # first 5 clips per split
   uv run scripts/download_dataset.py
   uv run scripts/download_dataset.py --split train
   uv run scripts/download_dataset.py --split train --episode 0000_ethernet_11.7_66.5
@@ -264,6 +264,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Only download this episode id (repeatable)",
     )
     p.add_argument(
+        "--sample",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Only download the first N clips of each split",
+    )
+    p.add_argument(
         "--workers",
         type=int,
         default=DEFAULT_WORKERS,
@@ -324,6 +331,14 @@ def main(argv: list[str] | None = None) -> int:
         )
     except ClientError as exc:
         raise SystemExit(f"Failed to list objects: {exc}") from exc
+
+    if args.sample is not None:
+        keep: dict[str, set[str]] = {}
+        for obj in objects:
+            clips = keep.setdefault(obj.split, set())
+            if len(clips) < args.sample:
+                clips.add(obj.rel_path.split("/")[1])
+        objects = [o for o in objects if o.rel_path.split("/")[1] in keep[o.split]]
 
     if not objects:
         raise SystemExit("No matching objects found under the given filters.")
