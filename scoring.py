@@ -195,6 +195,9 @@ def score_all(
     sequence_exact = (
         sum(1 for e in episodes if e["sequence_exact"]) / n if n else 0.0
     )
+    sequence_similarity = (
+        sum(e["sequence_similarity"] for e in episodes) / n if n else 0.0
+    )
 
     boundary_maes: list[float] = []
     boundary_within: list[float] = []
@@ -212,6 +215,7 @@ def score_all(
         "n_pred": len(pred_ids),
         "n_gt": len(gt_by_id),
         "sequence_exact": sequence_exact,
+        "sequence_similarity": sequence_similarity,
         "boundary_mae_s": (
             sum(boundary_maes) / len(boundary_maes) if boundary_maes else None
         ),
@@ -230,6 +234,7 @@ def score_all(
 def print_summary(report: dict[str, Any]) -> None:
     print(f"Episodes Scored:                              {report['n_episodes_scored']}")
     print(f"% of Episodes with Exact Sequence Match:      {report['sequence_exact'] * 100.0:.2f}%")
+    print(f"Average Sequence Similarity (diagnostic):    {report['sequence_similarity'] * 100.0:.2f}%")
     mae = report["boundary_mae_s"]
     within = report["boundary_within_tol"]
     if mae is None:
@@ -258,6 +263,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--pred", type=Path, required=True, help="Predictions JSON")
     parser.add_argument(
+        "--split",
+        choices=("train", "validation"),
+        help="Only score ground-truth episodes from this split",
+    )
+    parser.add_argument(
         "--gt",
         type=Path,
         default=Path(__file__).resolve().parent / "spans_data.json",
@@ -273,6 +283,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     gt_by_id = load_gt(args.gt)
+    if args.split:
+        gt_by_id = {
+            eid: span for eid, span in gt_by_id.items() if span.get("split") == args.split
+        }
     predictions = load_predictions(args.pred)
     report = score_all(predictions, gt_by_id, args.tol)
     print_summary(report)

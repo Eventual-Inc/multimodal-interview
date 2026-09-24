@@ -291,6 +291,17 @@ def collect_local_clips(
 ) -> list[tuple[str, Path, dict]]:
     """Return [(episode_id, h5_path, span), ...] for clips with local HDF5."""
     out: list[tuple[str, Path, dict]] = []
+    if split == "test":
+        test_dir = data_dir / split
+        if not test_dir.is_dir():
+            return out
+        for ep_dir in test_dir.iterdir():
+            if ep_dir.is_dir():
+                h5 = find_h5(ep_dir, ep_dir.name)
+                if h5 is not None:
+                    out.append((ep_dir.name, h5, {}))
+        return sorted(out, key=lambda x: x[0])
+
     for eid, span in gt_by_id.items():
         if span.get("split") != split:
             continue

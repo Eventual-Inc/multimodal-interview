@@ -1,6 +1,16 @@
 # Eventual Multimodal Practitioners Interview
 
-You can find the full instructions on Notion [here](https://app.notion.com/p/Public-Multimodal-Practitioners-Question-v2-3d7091bd863480cd8207cc0f4ac77b07?source=copy_link).
+Predict the high-level actions in each robot clip: where each action starts and ends, its label
+(such as `Pick` or `Insert`), and whether it succeeds. Train on `train/`, check your work on
+`validation/`, and generate predictions for the unlabeled `test/` clips. The prediction format is
+one JSON object per episode:
+
+```json
+[{"episode": "validation/<episode_id>", "segments": [{"start": 0.0, "end": 10.4, "label": "Pick", "success": true}]}]
+```
+
+The [full interview instructions on Notion](https://app.notion.com/p/Public-Multimodal-Practitioners-Question-v2-3d7091bd863480cd8207cc0f4ac77b07?source=copy_link)
+cover the complete task and submission requirements.
 
 ### Getting Started
 
@@ -28,14 +38,38 @@ modal run modal_app.py               # runs baseline.py on the volume, writes pr
 #### Option C: Local
 
 Requires [uv](https://docs.astral.sh/uv/). The read-only dataset credentials are in `.env`.
+For a first pass:
 
 ```bash
-uv run scripts/download_dataset.py --sample 5      # 5 clips per split (~250 MB), good for exploring
-uv run scripts/download_dataset.py --split train   # one split
-uv run scripts/download_dataset.py                 # everything (~10 GB)
-
-uv run baseline.py                                 # telemetry-only baseline, scores on validation
+uv run scripts/download_dataset.py --sample 5   # 5 clips per split (~250 MB)
+uv run scripts/visualize.py                      # inspect in browser, then press Ctrl+C
+uv run baseline.py                              # write predictions.json and print validation scores
 ```
+
+The five-clip sample checks that the workflow runs; its scores can be zero. Download more
+training clips before judging model quality.
+
+Edit `baseline.py` to try a model, then run it again. It is a telemetry-only starting point;
+the visual embeddings described below are available if you want to use the cameras. Download
+more clips with `uv run scripts/download_dataset.py --split train` or the full dataset (~10 GB)
+with `uv run scripts/download_dataset.py`.
+Once your model is ready, `uv run baseline.py --eval-split test --out test_predictions.json`
+writes test predictions without attempting to score them.
+
+### Check your predictions
+
+The score is text printed in the terminal, not a page in the viewer. `baseline.py` prints it
+after writing `predictions.json`. To score your own JSON file separately, run:
+
+```bash
+uv run scoring.py --pred predictions.json --split validation
+```
+
+The exact-sequence score counts clips whose ordered `(label, success)` actions all match.
+Average sequence similarity reflects partial agreement and is a diagnostic, not part of the
+exact score. Boundary error is shown only for clips with an exact sequence match;
+`n/a` means there were none. With a sample download, `gt missing pred` lists the validation
+clips you have not downloaded or predicted. Add `--out report.json` to save per-clip results.
 
 ### Visualize
 
