@@ -17,12 +17,9 @@ cover the complete task and submission requirements.
 Pick whichever setup you're most comfortable with. The full dataset (~10 GB) is already on the
 Modal volume `reassemble` in our workspace, so on Modal there's nothing to download.
 
-#### Option A: Modal Notebook (no setup)
+#### Option A:  Notebook (no setup)
 
-1. Accept the invite to the `eventual-interview` Modal workspace.
-2. Open [modal.com/notebooks](https://modal.com/notebooks), create a notebook, and attach the `reassemble` volume.
-   It mounts at `/mnt/reassemble` with `train/`, `validation/`, `test/` inside.
-3. Upload `spans_data.json` and `scoring.py` from this repo, or `!git clone` it.
+1. [notebook.ipynb](notebook.ipynb) in this folder is set up to load data from the modal volume. Install h5py and modal to use.
 
 #### Option B: Modal CLI
 
